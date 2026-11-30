@@ -333,12 +333,12 @@ const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^adv/.test(y) ?
 const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' ? '2027 sample' : /^adv/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
 const chipLabel = y => chipLabel0(y) + (COURSE === 'ext1' && /^(adv|wa)/.test(y) ? ' (Advanced)' : COURSE === 'ext1' && !/^x1/.test(y) && y !== 'orig' ? ' (Ext 2)' : COURSE !== 'ext1' && /^x1/.test(y) ? ' (Ext 1)' : '');
 let PRINT_MODE = false;
-const BTN_PDF = 'Download PDF', BTN_PRINT = 'Download PDF (sign in)';
+const BTN_PDF = 'Download PDF', BTN_PRINT = 'Download PDF (sign in)', BTN_OPEN = 'Open PDF to print';
 function setPrintMode() { PRINT_MODE = true; labelPdfButtons(); }
 function labelPdfButtons() {
   const set = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };   // only when different: no observer loop
-  set(document.getElementById('pdfBtn'), PRINT_MODE ? BTN_PRINT : BTN_PDF);
-  set(document.getElementById('dlPaper'), PRINT_MODE ? 'Download paper (sign in)' : 'Download paper (PDF)');
+  set(document.getElementById('pdfBtn'), PRINT_MODE ? BTN_PRINT : DIRECT() ? BTN_OPEN : BTN_PDF);
+  set(document.getElementById('dlPaper'), PRINT_MODE ? 'Download paper (sign in)' : DIRECT() ? 'Open paper to print (PDF)' : 'Download paper (PDF)');
 }
 (function hook(n) {
   if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { if (d) DL = d; else setPrintMode(); }).catch(() => setPrintMode());
@@ -346,22 +346,44 @@ function labelPdfButtons() {
 })(0);
 /* Outside claude.ai (GitHub Pages and other ordinary hosting) the page is not sandboxed, so files save the normal way. */
 const DIRECT = () => !window.claude && !/claudeusercontent|claude\.ai/.test(location.hostname);
+/* Outside claude.ai the PDF opens in a new tab, in the browser's own viewer (print or save from there). The tab must be
+   opened inside the click itself (popup blockers allow nothing later), so it opens blank and gets the PDF when ready. */
+let pdfWin = null;
+function prepWin() {
+  pdfWin = null; if (!DIRECT()) return;
+  try {
+    pdfWin = window.open('', '_blank');
+    if (pdfWin) { pdfWin.document.title = 'Preparing PDF…';
+      pdfWin.document.body.style.cssText = 'font:18px system-ui,sans-serif;padding:40px;color:#333';
+      pdfWin.document.body.textContent = 'Preparing your PDF… This takes a few seconds.'; }
+  } catch (e) { pdfWin = null; }
+}
+function closeWin() { if (pdfWin) { try { pdfWin.close(); } catch (e) {} pdfWin = null; } }
 function directSave(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
 }
-new MutationObserver(() => { if (PRINT_MODE) labelPdfButtons(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { if (PRINT_MODE || DIRECT()) labelPdfButtons(); }).observe(document.body, { childList: true, subtree: true });
 /* Save a generated file through Claude's download service (the page runs in a sandbox, so an ordinary browser
    download is blocked). The service is asked for again at the click if it was not ready when the page loaded. */
 async function saveFile(name, blob, msg) {
   name = name.replace(/[–—]/g, "-").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
   if (!DL && window.claude && window.claude.use) { try { DL = await window.claude.use('downloads'); } catch (e) {} }
-  if (!DL && DIRECT()) { directSave(name, blob); return 'saved'; }
+  if (!DL && DIRECT()) {
+    if (pdfWin && !pdfWin.closed) {   // show it in the tab opened at the click
+      const url = URL.createObjectURL(blob); pdfWin.location.href = url; pdfWin = null;
+      if (msg) { msg.textContent = 'The PDF opened in a new tab: print it or save it from there. '; const a = document.createElement('a');
+        a.href = url; a.download = name; a.textContent = 'Download it instead'; msg.appendChild(a); }
+      return 'opened';
+    }
+    directSave(name, blob); return 'saved';   // the browser blocked the new tab
+  }
   if (!DL) { setPrintMode(); throw Object.assign(new Error('signin'), { code: 'signin' }); }
   try { await DL.save({ filename: name, data: blob }); return 'saved'; }
   catch (e) { const er = new Error(e && e.message || 'save'); er.code = (e && e.code) || 'unavailable'; throw er; }
 }
 const dlError = (err) => {
+  closeWin();
   const c = err && (err.code || err.message);
   if (c === 'declined') return 'Download cancelled.';
   if (c === 'rate_limited') return 'A download is already waiting for you to confirm. Confirm or close it, then try again.';
@@ -733,6 +755,7 @@ function openPaper(P) {
 async function downloadPaper(P) {
   const msg = $('#dlMsg'), btn = $('#dlPaper');
   if (PRINT_MODE) { msg.textContent = dlError({ code: 'signin' }); return; }
+  prepWin();
   btn.disabled = true; msg.textContent = 'Making PDF…';
   try {
     const JsPDF = await loadJsPdf();
@@ -744,6 +767,7 @@ async function downloadPaper(P) {
       msg.textContent = `Adding pages… ${k} of ${P.pages}`;
       await new Promise(r => setTimeout(r, 0));
     }
+    doc.setProperties({ title: P.name + ' – ' + CN });
     if (await saveFile(P.name.replace(/\s+/g, ' ') + ' - ' + CN + '.pdf', doc.output('blob'), msg) === 'saved') msg.textContent = 'PDF saved.';
   } catch (err) {
     msg.textContent = dlError(err);
@@ -1030,6 +1054,7 @@ async function makePdf() {
   if (!current) return;
   const btn = $('#pdfBtn'), msg = $('#pdfMsg'), mode = $('#pdfMode').value, ref = $('#pdfRef').checked;
   if (PRINT_MODE) { msg.textContent = dlError({ code: 'signin' }); return; }
+  prepWin();
   btn.disabled = true; msg.textContent = 'Preparing…';
   try {
     const JsPDF = await loadJsPdf();
@@ -1173,8 +1198,9 @@ async function makePdf() {
       doc.text(`${CN} · ${isExam ? (current.title || 'Practice examination') : topicLine}`, M, PH - 8);
       doc.text(`${i} / ${n}`, PW - M, PH - 8, { align: 'right' });
     }
-    msg.textContent = 'Ready – confirm the download';
+    msg.textContent = DIRECT() ? 'Opening…' : 'Ready – confirm the download';
     const name = current.title ? current.title + '.pdf' : `${CN.replace('Mathematics ', '').replace('Extension ', 'Ext ')} ${isExam ? 'exam' : 'questions'}${mode === 's' ? ' solutions' : ''} ${new Date().toISOString().slice(0, 10)}.pdf`;
+    doc.setProperties({ title: name.replace(/\.pdf$/, '') });
     if (await saveFile(name, doc.output('blob'), msg) === 'saved') msg.textContent = 'PDF saved.';
   } catch (err) {
     msg.textContent = dlError(err);
