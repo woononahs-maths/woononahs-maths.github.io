@@ -1135,12 +1135,12 @@ async function makePdf() {
     font(12, 'bold', [60, 64, 76]); doc.text(isExam ? `${CN} (${YL})` : `${entries.length} questions · ${mk} marks · about ${fmtMin(estMin(mk))} (${YL})`, bx + 7, y); y += 7;
     if (isExam) {
       const c = current;
-      font(12, 'bold', INK); doc.text('Reading time: ', bx + 5, y); font(12, 'normal', INK); doc.text(c.full ? '10 minutes' : Math.max(2, Math.round(c.mins / 18)) + ' minutes', bx + 5 + (doc.getTextWidth('Reading time: ') + 1.2), y); y += 6;
-      font(12, 'bold', INK); doc.text('Working time: ', bx + 5, y); font(12, 'normal', INK); doc.text(c.mins >= 60 ? (c.mins / 60) + ' hour' + (c.mins > 60 ? 's' : '') : c.mins + ' minutes', bx + 5 + (doc.getTextWidth('Working time: ') + 1.2), y); y += 6;
-      font(12, 'bold', INK); doc.text('Total marks: ', bx + 5, y); font(12, 'normal', INK); doc.text(String(c.mk), bx + 5 + (doc.getTextWidth('Total marks: ') + 1.2), y); y += 4;
+      font(12, 'bold', INK); doc.text('Reading time:', bx + 5, y); const lw0 = doc.getTextWidth('Reading time:'); font(12, 'normal', INK); doc.text(c.full ? '10 minutes' : Math.max(2, Math.round(c.mins / 18)) + ' minutes', bx + 5 + (lw0 + 2.2), y); y += 6;
+      font(12, 'bold', INK); doc.text('Working time:', bx + 5, y); const lw1 = doc.getTextWidth('Working time:'); font(12, 'normal', INK); doc.text(c.mins >= 60 ? (c.mins / 60) + ' hour' + (c.mins > 60 ? 's' : '') : c.mins + ' minutes', bx + 5 + (lw1 + 2.2), y); y += 6;
+      font(12, 'bold', INK); doc.text('Total marks:', bx + 5, y); const lw2 = doc.getTextWidth('Total marks:'); font(12, 'normal', INK); doc.text(String(c.mk), bx + 5 + (lw2 + 2.2), y); y += 4;
     } else {
-      font(12, 'bold', INK); doc.text('Exam equivalent time: ', bx + 5, y); font(12, 'normal', INK);
-      const lx = bx + 5 + (doc.getTextWidth('Exam equivalent time: ') + 1.2), t = `${Math.round(mk * 1.5)} minutes `; doc.text(t, lx, y); const tx = lx + doc.getTextWidth(t);
+      font(12, 'bold', INK); doc.text('Exam equivalent time:', bx + 5, y); const lw = doc.getTextWidth('Exam equivalent time:'); font(12, 'normal', INK);
+      const lx = bx + 5 + lw + 2.2, t = `${Math.round(mk * 1.5)} minutes `; doc.text(t, lx, y); const tx = lx + doc.getTextWidth(t);
       font(10, 'italic', GREY); doc.text('(based on allocation of 1.5 minutes per mark)', tx, y); y += 4;
     }
     y += 4;
