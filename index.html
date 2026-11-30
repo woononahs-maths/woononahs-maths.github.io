@@ -400,6 +400,7 @@ const dlError = (err) => {
 };
 const pdfBar = (exam, solOnly) => `<div class="pdfbar"><select id="pdfMode" aria-label="What to include in the PDF" ${solOnly ? 'hidden' : ''}>
   ${solOnly ? '<option value="s" selected>Solutions only</option>' : '<option value="q">Questions only</option><option value="qs" selected>Questions, then solutions at the end</option><option value="s">Solutions only</option>'}</select>
+  ${solOnly ? '' : (sp => `<select id="pdfSpace" aria-label="Working space under each question">${[['none', 'No working space'], ['lined', 'Working space (lined)'], ['blank', 'Working space (blank)']].map(([v, t]) => `<option value="${v}"${v === sp ? ' selected' : ''}>${t}</option>`).join('')}</select>`)(store.get('pdfSpace', 'none'))}
   <label class="opt" style="margin:0"><input type="checkbox" id="pdfRef" ${exam ? 'checked' : ''}> Reference sheet at the back</label>
   <button class="btn pri" type="button" id="pdfBtn">Download PDF</button><span class="msg" id="pdfMsg"></span></div>`;
 const out = $('#out');
@@ -1055,6 +1056,7 @@ function whiteRow(ctx, w, y) { const d = ctx.getImageData(0, y, w, 1).data; for 
 async function makePdf() {
   if (!current) return;
   const btn = $('#pdfBtn'), msg = $('#pdfMsg'), mode = $('#pdfMode').value, ref = $('#pdfRef').checked;
+  const space = ($('#pdfSpace') || {}).value || 'none'; if ($('#pdfSpace')) store.set('pdfSpace', space);
   if (PRINT_MODE) { msg.textContent = dlError({ code: 'signin' }); return; }
   prepWin();
   btn.disabled = true; msg.textContent = 'Preparing…';
@@ -1071,6 +1073,25 @@ async function makePdf() {
     const para = (t, size, style, color, gap, x0 = M, w = CW) => { font(size, style, color); const lines = doc.splitTextToSize(t, w);
       doc.text(lines, x0, y + size * 0.35); y += lines.length * size * 0.42 + (gap ?? 2); pageHasContent = true; };
     const rule = () => { doc.setDrawColor(...RULE); doc.setLineWidth(0.3); doc.line(M, y, PW - M, y); y += 5; };
+    // working space: generous, because students set out working neatly down the page.
+    // Written: 6 cm a mark, at least 10 cm; multiple choice: 5 cm. Never more than the rest of the question's page.
+    const workRoom = it => it.t === 'mc' ? 50 : Math.max(100, 60 * it.m);
+    // If a long question leaves less than 60% of its space on the page, the rest goes on the next page.
+    const workSpace = (want, label) => {
+      let h = Math.min(want, BOT - y - 4);
+      if (h < want * 0.6) {
+        if (h >= 30) workBox(h); else h = 0;
+        newPage(); font(10, 'italic', GREY); doc.text(`${label} – working space (continued)`, M, y + 3.5); y += 6;
+        h = Math.min(want - h, BOT - y - 4);
+      }
+      if (h >= 15) workBox(h);
+    };
+    const workBox = h => {
+      const x0 = M + 4, x1 = PW - M, top = y + 2;
+      if (space === 'lined') { doc.setDrawColor(...RULE); doc.setLineWidth(0.25); for (let ly = top + 9; ly <= top + h; ly += 9) doc.line(x0, ly, x1, ly); }
+      else { doc.setDrawColor(...RULE); doc.setLineWidth(0.25); doc.setLineDashPattern([1.2, 1.2], 0); doc.rect(x0, top, x1 - x0, h); doc.setLineDashPattern([], 0); }
+      y = top + h + 2; pageHasContent = true;
+    };
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true }), slice = document.createElement('canvas');
     if (!ctx) throw new Error('canvas');
     let done = 0;
@@ -1091,7 +1112,7 @@ async function makePdf() {
       const head = opt.title ? HEAD + (Array.isArray(opt.title) && opt.title[1] ? 5 : 0) : 0, extra = opt.after || 0;
       const full = BOT - TOP - head - extra;
       if (bm.height * mm > full && bm.height * mm <= full * (opt.whole ? 99 : 1.2)) mm = full / bm.height;   // shrink to fit one page
-      const need = head + bm.height * mm + extra;
+      const need = head + bm.height * mm + extra + Math.min(opt.room || 0, Math.max(0, BOT - TOP - head - bm.height * mm - extra));
       if (y + need > BOT && pageHasContent && (need <= BOT - TOP + 0.5 || BOT - y < (BOT - TOP) * 0.5)) newPage();
       if (opt.title) heading(opt.title, opt.pill);
       canvas.width = bm.width; canvas.height = bm.height; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bm.width, bm.height); ctx.drawImage(bm, 0, 0);
@@ -1168,7 +1189,9 @@ async function makePdf() {
         if (isExam && e.sec === 1 && sec !== 1) { sec = 1; sectionHead(`Section I   (${current.mcs.length} marks)`); }
         if (isExam && !e.sec && sec !== 2) { sec = 2; newPage(); sectionHead(`Section II   (${current.wMarks} marks)`); }
         if (isExam && e.first && !e.solo) { if (y + 60 > BOT) newPage(); font(12, 'bold', INK); doc.text(`Question ${e.q}  (${e.qm} marks)`, M, y + 4); y += 9; }
-        await block(e.it.img, { title: title(e), pill: pill(e), whole: true, after: 4, qw: e.it.qw });
+        const room = space === 'none' ? 0 : workRoom(e.it);
+        await block(e.it.img, { title: title(e), pill: pill(e), whole: true, after: 4, qw: e.it.qw, room });
+        if (room) workSpace(room, isExam ? e.label : `Question ${e.n}`);
         y += 2; rule();
       }
     }
