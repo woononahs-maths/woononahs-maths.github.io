@@ -109,6 +109,15 @@ body.pickMode .numblk{display:none}
 .card.asking{box-shadow:inset 5px 0 0 #e8a33d,0 10px 24px -14px rgba(0,0,0,.6)}
 .card.asking .meta::after{content:"Ask my teacher";order:9;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .sol{border-top:3px solid #e2bf4d;background:var(--panel)}
+.solhead{display:none}
+@media(min-width:1000px){
+body.split{--solw:min(48vw,820px)}
+body.split main{grid-template-columns:minmax(0,1fr);max-width:none;margin:0 var(--solw) 0 0}
+body.split aside{display:none}
+body.split .card.solOpen{box-shadow:inset 5px 0 0 #e2bf4d,0 10px 24px -14px rgba(0,0,0,.6);animation:none}
+body.split .card.solOpen .sol{position:fixed;top:0;right:0;bottom:0;width:var(--solw);overflow:auto;z-index:40;border-top:0;border-left:4px solid #e2bf4d;box-shadow:-12px 0 30px -12px rgba(0,0,0,.6);overscroll-behavior:contain}
+body.split .card.solOpen .solhead{display:flex;position:sticky;top:0;z-index:1;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--paperline);font-weight:600}
+}
 .sol img,.psol img{mix-blend-mode:multiply}
 .sol img{display:block;width:100%;max-width:900px;height:auto;margin:auto;padding:10px 12px}
 .fb{margin:6px 16px 16px;padding:12px 16px;border-radius:10px;background:#eef3ef;color:var(--ink);font-size:14px}
@@ -589,6 +598,22 @@ function setMode(m, first, noBuild) {
   if (m === 'practice') buildPractice(); else out.innerHTML = '<div class="empty"><h2 style="color:var(--ink);margin-bottom:8px">Build a practice exam</h2>Choose a length and the topics to include, then press Build exam. Full papers follow the 2027 sample layout.</div>';
 }
 
+// side-by-side solutions (teacher, 1 Dec 2026): on screens 1000px+ wide a card's solution opens in a panel on the right
+// (body.split; the card's own .sol becomes position:fixed, so its mark buttons keep working); narrow screens show it below.
+const splitMQ = window.matchMedia('(min-width:1000px)');
+const splitOK = () => splitMQ.matches;
+function fillSol(s, it) {
+  if (s.innerHTML) return;
+  s.innerHTML = `<div class="solhead"><span>Solution · ${esc(it.src)} ${esc(it.q)}</span><button class="btn" type="button" data-solclose>Close ✕</button></div>` + (it.t === 'written' ? markRow(it) : '') + solHTML(it); hydrate(s);
+}
+function closeSplit() {
+  document.querySelectorAll('.card.solOpen').forEach(c => { c.classList.remove('solOpen'); c.querySelector('.sol').hidden = true; const b = c.querySelector('[data-sol]'); if (b) b.textContent = 'Show solution'; });
+  document.body.classList.remove('split');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('split')) closeSplit(); });
+splitMQ.addEventListener('change', () => { if (!splitMQ.matches) document.querySelectorAll('.card.solOpen').forEach(c => c.classList.remove('solOpen')); if (!splitMQ.matches) document.body.classList.remove('split'); });
+new MutationObserver(() => { if (document.body.classList.contains('split') && !document.querySelector('.card.solOpen')) document.body.classList.remove('split'); }).observe(document.getElementById('out') || document.body, { childList: true, subtree: true });
+
 function card(it, opts = {}) {
   const tags = it.subs.map(s => `<span class="tag">${esc(D.subtopics[s])}</span>`).join('');
   const note = it.note ? `<div class="note">${esc(it.note.replace('[ext1?]', 'May now be Extension 1 content:'))}</div>` : '';
@@ -636,7 +661,7 @@ out.addEventListener('click', e => {
   if (e.target.dataset.undo !== undefined) { undoSwap(); return; }
   if (e.target.id === 'markI') { markSectionI(); return; }
   if (e.target.dataset.zt !== undefined) { openZt(); return; }
-  if (e.target.id === 'allSol') { document.querySelectorAll('#exam [data-sol]').forEach(b => { const s = b.closest('.card').querySelector('.sol'); if (s.hidden) b.click(); }); return; }
+  if (e.target.id === 'allSol') { closeSplit(); document.querySelectorAll('#exam [data-sol]').forEach(b => { const c = b.closest('.card'), s = c.querySelector('.sol'); fillSol(s, D.items.find(i => i.id === c.dataset.id)); s.hidden = false; b.textContent = 'Hide solution'; }); return; }
   const c = e.target.closest('.card'); if (!c) return;
   const it = D.items.find(i => i.id === c.dataset.id);
   if (e.target.dataset.pick) {
@@ -651,7 +676,17 @@ out.addEventListener('click', e => {
   if (e.target.dataset.swap !== undefined) { swapQ(it); return; }
   if (e.target.dataset.rm !== undefined) { current.items = current.items.filter(i => i.id !== it.id); renderPractice(current.items, current.o); showShare(); return; }
   if (e.target.dataset.reveal !== undefined) { const w = c.querySelector('.mc'); w.querySelector(`[data-pick="${it.ans}"]`).classList.add('right'); c.querySelector('.verdict').textContent = 'Answer: ' + it.ans; }
-  if (e.target.dataset.sol !== undefined) { const s = c.querySelector('.sol'); if (!s.innerHTML) { s.innerHTML = (it.t === 'written' ? markRow(it) : '') + solHTML(it); hydrate(s); } s.hidden = !s.hidden; e.target.textContent = s.hidden ? 'Show solution' : 'Hide solution'; }
+  if (e.target.dataset.solclose !== undefined) { closeSplit(); return; }
+  if (e.target.dataset.sol !== undefined) {
+    const s = c.querySelector('.sol'); fillSol(s, it);
+    if (s.hidden && splitOK()) {   // wide screen: solution opens in a panel beside the question
+      closeSplit(); s.hidden = false; c.classList.add('solOpen'); document.body.classList.add('split'); e.target.textContent = 'Hide solution';
+      s.scrollTop = 0; requestAnimationFrame(() => c.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    } else {
+      if (c.classList.contains('solOpen')) { closeSplit(); return; }
+      s.hidden = !s.hidden; e.target.textContent = s.hidden ? 'Show solution' : 'Hide solution';
+    }
+  }
 });
 out.addEventListener('change', e => {
   if (e.target.dataset.pickq !== undefined) {
