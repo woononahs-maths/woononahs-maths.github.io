@@ -230,7 +230,7 @@ footer a{color:var(--acc)}
         <option value="ext2">Mathematics Extension 2</option>
         <option value="ext1">Mathematics Extension 1</option>
         <option value="adv">Mathematics Advanced</option>
-        <option disabled>Mathematics Standard 2 (coming)</option>
+        <option value="std2">Mathematics Standard 2</option>
         <option disabled>Mathematics Standard 1 (coming)</option>
       </select>
       <button class="btn ghost" id="refBtn" type="button">Reference sheet</button>
@@ -306,8 +306,9 @@ footer a{color:var(--acc)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let COURSE = 'ext2'; try { COURSE = JSON.parse(localStorage.getItem('qb.course')) || 'ext2'; } catch (e) {}
-if (!['ext2', 'ext1', 'adv'].includes(COURSE)) COURSE = 'ext2';
-const CSHORT = { ext2: 'Ext 2', ext1: 'Ext 1', adv: 'Advanced' }[COURSE], SETPFX = { ext2: '', ext1: 'x1-', adv: 'adv-' };
+if (!['ext2', 'ext1', 'adv', 'std2'].includes(COURSE)) COURSE = 'ext2';
+const CSHORT = { ext2: 'Ext 2', ext1: 'Ext 1', adv: 'Advanced', std2: 'Standard 2' }[COURSE], SETPFX = { ext2: '', ext1: 'x1-', adv: 'adv-', std2: 's2-' };
+const BCOURSE = COURSE === 'adv' || COURSE === 'std2';   // courses with HSC bands B2-B6 (Extension courses use E-bands)
 const PER = ['subs', 'years', 'paper', 'mode', 'picked', 'pickTitle', 'pickOpen'];   // settings kept separately for each course
 const skey = k => 'qb.' + (COURSE !== 'ext2' && PER.includes(k) ? COURSE + '.' : '') + k;
 const store = { get(k, d) { try { const v = localStorage.getItem(skey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -340,8 +341,8 @@ document.addEventListener('click', e => {
   const big = im.classList.toggle('big'); im.classList.toggle('cap', !big); im.title = big ? 'Click to shrink' : 'Click to enlarge';
 });
 let capTimer; addEventListener('resize', () => { clearTimeout(capTimer); capTimer = setTimeout(() => document.querySelectorAll('.qimg[style]:not(.big)').forEach(markCap), 200); });
-const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^adv/.test(y) ? +y.slice(3) : /^w[hap]/.test(y) ? 2000 + +y.slice(2) : /^x1w/.test(y) ? 2000 + +y.slice(3) : /^x1h/.test(y) ? +y.slice(3) : /sample$/.test(y) ? 2027 : /^(a[bs]|sh)/.test(y) ? 2000 + +y.slice(2) : /^x1(sh|gi|go)/.test(y) ? 2000 + +y.slice(4) : +y;
-const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' ? '2027 sample' : /^adv/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : /^x1go/.test(y) ? 'Gosford ' + (2000 + +y.slice(4)) : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
+const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^(adv|s2h)/.test(y) ? +y.slice(3) : /^w[hap]/.test(y) ? 2000 + +y.slice(2) : /^x1w/.test(y) ? 2000 + +y.slice(3) : /^x1h/.test(y) ? +y.slice(3) : /sample$/.test(y) ? 2027 : /^(a[bs]|sh)/.test(y) ? 2000 + +y.slice(2) : /^x1(sh|gi|go)/.test(y) ? 2000 + +y.slice(4) : +y;
+const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' || y === 's2h2027' ? '2027 sample' : /^(adv|s2h)/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : /^x1go/.test(y) ? 'Gosford ' + (2000 + +y.slice(4)) : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
 const chipLabel = y => chipLabel0(y) + (COURSE === 'ext1' && /^(adv|wa)/.test(y) ? ' (Advanced)' : COURSE === 'ext1' && !/^x1/.test(y) && y !== 'orig' ? ' (Ext 2)' : COURSE !== 'ext1' && /^x1/.test(y) ? ' (Ext 1)' : '');
 let PRINT_MODE = false;
 const BTN_PDF = 'Download PDF', BTN_PRINT = 'Download PDF (sign in)', BTN_OPEN = 'Open PDF to print';
@@ -420,11 +421,11 @@ function paperGroup(y) {
   if (full !== base) { const c = full.slice(base.length).trim().replace(/[()]/g, ''); return { name: `From ${c === 'Advanced' ? 'Advanced' : c.replace('Ext', 'Extension')} papers`, ord: 6 + ['Advanced', 'Ext 1', 'Ext 2'].indexOf(c), other: true }; }
   if (y === 'orig') return { name: 'Original questions', ord: 4 };
   if (/^(wh|x1w|wa|wp)/.test(y)) return { name: 'Woonona papers', ord: 1 };
-  if (/^(x1h|adv)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y)) return { name: 'HSC papers', ord: 2 };
+  if (/^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y)) return { name: 'HSC papers', ord: 2 };
   return { name: "Other schools' papers", ord: 3 };
 }
-const SRC = { all: y => true, hsc: y => /^(x1h|adv)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y), trial: y => /^(a[bs]|wh|x1w|wa|wp|sh|x1sh|x1gi|x1go)/.test(y), wh: y => /^(wh|x1w|wa|wp)/.test(y) };
-const BANDS = COURSE === 'adv' ? [2, 3, 4, 5, 6] : [2, 3, 4], BP = COURSE === 'adv' ? 'B' : 'E';
+const SRC = { all: y => true, hsc: y => /^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y), trial: y => /^(a[bs]|wh|x1w|wa|wp|sh|x1sh|x1gi|x1go)/.test(y), wh: y => /^(wh|x1w|wa|wp)/.test(y) };
+const BANDS = BCOURSE ? [2, 3, 4, 5, 6] : [2, 3, 4], BP = BCOURSE ? 'B' : 'E';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // NESA state average (HSC questions with RAP data): tooltip gives the mark and each part
 const saTitle = it => `NESA state average: ${it.sa[0]} out of ${it.sa[1]} mark${it.sa[1] > 1 ? 's' : ''}` + (it.t === 'mc' ? ' (the proportion of students who chose the correct answer)' : '') + (it.sap ? '. Parts: ' + it.sap.map(p => `(${p[0].replace(/^\d+/, '')}) ${p[2]}/${p[1]}`).join(', ') : '');
@@ -432,7 +433,7 @@ const bandTxt = b => b[0] === b[1] ? BP + b[0] : BP + b[0] + '–' + BP + b[1];
 const bmid = it => (it.b[0] + it.b[1]) / 2;
 
 { const cs = document.getElementById('course'); cs.value = COURSE; cs.onchange = () => { try { localStorage.setItem('qb.course', JSON.stringify(cs.value)); } catch (e) {} location.reload(); }; }
-fetch({ ext1: 'data_x1.json', adv: 'data_adv.json' }[COURSE] || 'data.json').then(r => r.json()).then(d => { D = d; init(); }).catch(() => {
+fetch({ ext1: 'data_x1.json', adv: 'data_adv.json', std2: 'data_std2.json' }[COURSE] || 'data.json').then(r => r.json()).then(d => { D = d; init(); }).catch(() => {
   out.innerHTML = '<div class="empty">The question data could not load. Refresh the page to try again.</div>'; });
 
 function pool(ignoreType) {
@@ -462,7 +463,7 @@ function init() {
   const years = [...new Set(D.items.map(i => i.yr))].sort((a, b) => ((a === 'orig') - (b === 'orig')) || (/^(wh|x1w|wa)/.test(b) - /^(wh|x1w|wa)/.test(a)) || (/^x1/.test(b) - /^x1/.test(a)) * (COURSE === 'ext1' ? 1 : -1) || (/^a[bs]/.test(a) - /^a[bs]/.test(b)) || a.slice(0, 2).localeCompare(b.slice(0, 2)) || yrNum(b) - yrNum(a));
   sel.subs = new Set(store.get('subs', Object.keys(D.subtopics)));
   sel.years = new Set(store.get('years', years));
-  if (COURSE === 'adv') sel.bands = new Set(BANDS);
+  if (BCOURSE) sel.bands = new Set(BANDS);
   // topic tree
   const topicHTML = ([t, name]) => {
     const subs = Object.keys(D.subtopics).filter(s => s.startsWith(t + '.'));
@@ -477,6 +478,7 @@ function init() {
     ts.map(t => topicHTML([t, D.topics[t]])).join('') + '</details>').join('') : Object.entries(D.topics).map(topicHTML).join('');
   $('#tree').addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.stg; if (g == null) return; e.target.open ? stOpen.add(g) : stOpen.delete(g); store.set('stopen', [...stOpen]); }, true);
   if (COURSE === 'adv') $('#bandHint').firstChild.textContent = 'Band 6 is the top band (B2 = Band 2). Bands are estimates based on NESA state averages.';
+  if (COURSE === 'std2') $('#bandHint').firstChild.textContent = 'Band 6 is the top band (B2 = Band 2). Bands are estimates (NESA targeted bands for the sample paper).';
   $('#bands').innerHTML = BANDS.map(b => `<button type="button" data-band="${b}">${BP}${b}</button>`).join('');
   $('#types').innerHTML = [['all', 'All'], ['mc', 'Multiple choice'], ['written', 'Written']].map(([v, l]) => `<button type="button" data-type="${v}">${l}</button>`).join('');
   // papers in collapsible groups (folded by default; open state remembered)
@@ -572,7 +574,7 @@ function sync() {
     $('#numHint').innerHTML = `${n < (+$('#num').value || 10) ? `Only ${n} match. ` : ''}About ${mk} mark${mk > 1 ? 's' : ''} · roughly <b>${fmtMin(estMin(mk))}</b> at HSC pace. About ${per30} of these questions fill 30 minutes.`;
   } else $('#numHint').textContent = '';
   const mins = examMinutes(), mk = examMarks(mins);
-  $('#examHint').textContent = mins >= E.mins && E.single ? `Section I: ${E.mc} multiple-choice marks. Section II: about 25 questions of 1–8 marks (${E.marks} marks).` : mins >= E.mins ? `Section I: ${E.mc} multiple-choice marks. Section II: Questions 11–${10 + E.nQ}, about ${Math.round((E.marks - E.mc) / E.nQ)} marks each (${E.marks} marks).`
+  $('#examHint').textContent = mins >= E.mins && E.single ? `Section I: ${E.mc} multiple-choice marks. Section II: about ${E.nQ} questions of 1–8 marks (${E.marks - E.mc} marks).` : mins >= E.mins ? `Section I: ${E.mc} multiple-choice marks. Section II: Questions 11–${10 + E.nQ}, about ${Math.round((E.marks - E.mc) / E.nQ)} marks each (${E.marks} marks).`
     : `About ${mk} marks at ${(E.mins / E.marks).toFixed(1)} minutes per mark, laid out like the HSC paper.`;
 }
 
@@ -730,7 +732,7 @@ out.addEventListener('click', e => {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => m.textContent = 'Copied', fallback); else fallback(); }
 });
 
-const PGROUPS = [['Woonona High School trials and Year 11 exams', p => /^(wh|x1w|wa|wp)/.test(p.yr)], ['HSC papers', p => /^(x1h|adv)?\d{4}$/.test(p.yr) && p.yr !== 'adv2027'], ['2027 sample paper', p => /sample$|^adv2027$/.test(p.yr)], ['Abbotsleigh trials', p => p.yr.startsWith('ab')], ["Smith's Hill trials", p => /^(sh|x1sh)\d/.test(p.yr)], ['Ascham trials', p => p.yr.startsWith('as')], ['Girraween Year 11 exams', p => /^x1gi/.test(p.yr)], ['Gosford trials', p => /^x1go/.test(p.yr)]];
+const PGROUPS = [['Woonona High School trials and Year 11 exams', p => /^(wh|x1w|wa|wp)/.test(p.yr)], ['HSC papers', p => /^(x1h|adv|s2h)?\d{4}$/.test(p.yr) && !/^(adv|s2h)2027$/.test(p.yr)], ['2027 sample paper', p => /sample$|^(adv|s2h)2027$/.test(p.yr)], ['Abbotsleigh trials', p => p.yr.startsWith('ab')], ["Smith's Hill trials", p => /^(sh|x1sh)\d/.test(p.yr)], ['Ascham trials', p => p.yr.startsWith('as')], ['Girraween Year 11 exams', p => /^x1gi/.test(p.yr)], ['Gosford trials', p => /^x1go/.test(p.yr)]];
 const byId = id => D.items.find(i => i.id === id);
 function paperParts(P, original) {
   const mcs = [], mcnums = [], groups = new Map(), plab = {}, missing = [];
@@ -753,7 +755,7 @@ function showPapers() {
     PGROUPS.map(([h, f]) => { const ps = D.papers.filter(f).sort((a, b) => yrNum(b.yr) - yrNum(a.yr)); if (!ps.length) return '';
       return `<h2 class="sect">${h}</h2><div class="pgrid">` + ps.map(p => { const { mcs, qs } = paperParts(p), mk = mcs.reduce((s, i) => s + i.m, 0) + qs.flat().reduce((s, i) => s + i.m, 0);
         const flagged = p.gone.length + p.adapted.length + (p.ext1 || []).length + (p.ext2 || []).length + p.seq.filter(x => x[2] === 'r').length;
-        const notes = flagged ? `${flagged} ${COURSE === 'adv' ? 'question' : 'part'}${flagged > 1 ? 's' : ''} not in the new ${CSHORT} syllabus (flagged)` : '';
+        const notes = flagged ? `${flagged} ${BCOURSE ? 'question' : 'part'}${flagged > 1 ? 's' : ''} not in the new ${CSHORT} syllabus (flagged)` : '';
         return `<button class="ptile" type="button" data-paper="${esc(p.yr)}"><b>${esc(p.name)}</b><span>Original paper · ${p.pages} pages</span>${notes ? `<small>${esc(notes)}</small>` : ''}</button>`; }).join('') + '</div>'; }).join('');
   out.querySelectorAll('[data-paper]').forEach(b => b.onclick = () => { store.set('paper', b.dataset.paper); openPaper(D.papers.find(p => p.yr === b.dataset.paper)); window.scrollTo({ top: 0 }); });
 }
@@ -950,7 +952,7 @@ out.addEventListener('input', e => { if (e.target.id === 'pickTitle') store.set(
 out.addEventListener('click', e => { const id = e.target.dataset.copy; if (id) copyText($('#' + id).value, $('#shareMsg')); });
 function openSet(raw) {
   let code = String(raw || '').trim().replace(/^.*#/, '').replace(/^set-/, '');
-  const want = /^x1-/.test(code) ? 'ext1' : /^adv-/.test(code) ? 'adv' : 'ext2'; code = code.replace(/^(x1|adv)-/, '');
+  const want = /^x1-/.test(code) ? 'ext1' : /^adv-/.test(code) ? 'adv' : /^s2-/.test(code) ? 'std2' : 'ext2'; code = code.replace(/^(x1|adv|s2)-/, '');
   if (want !== COURSE) {   // the set belongs to the other course: switch, then reopen it
     try { localStorage.setItem('qb.course', JSON.stringify(want)); history.replaceState(null, '', '#set-' + SETPFX[want] + code); } catch (e) {}
     location.reload(); return;
@@ -1041,19 +1043,20 @@ function renderExam(mcs, qs, mins, o = {}) {
   const full = o.full ?? mins >= E.mins;
   const wMarks = qs.flat().reduce((s, i) => s + i.m, 0), mk = wMarks + mcs.reduce((s, i) => s + i.m, 0);
   const secI = Math.round(mcs.length * 1.5), secII = mins - secI;
+  const q0 = mcs.length ? (COURSE === 'std2' ? mcs.length : 10) : 0;   // Section II starts after the MC questions
   current = { kind: 'exam', mcs, qs, mins, mk, wMarks, full, secI, secII, title: o.title || '', o };
   out.innerHTML = `<div id="exam">
    <div class="timer" id="timer"><span>Time remaining</span><b id="clock"></b><button class="btn" type="button" id="pause">Pause</button><button class="btn" type="button" id="stop">Stop</button></div>
    <div class="cover"><div><h2>${esc(CN)}</h2><p style="margin:0 0 12px;color:#56607a">${o.title ? esc(o.title) : (full ? 'HSC-style examination' : 'Practice examination') + ' · ' + new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
      <dl><dt>Reading time</dt><dd>${full ? '10 minutes' : Math.max(2, Math.round(mins / 18)) + ' minutes'}</dd><dt>Working time</dt><dd>${mins >= 60 ? (mins / 60) + ' hour' + (mins > 60 ? 's' : '') : mins + ' minutes'}</dd><dt>Total marks</dt><dd>${mk}</dd></dl></div>
-     <div><dl>${mcs.length ? `<dt>Section I</dt><dd>${mcs.length} marks · Questions 1–${mcs.length} · allow about ${secI} minutes</dd>` : ''}<dt>Section II</dt><dd>${wMarks} marks · Questions ${o.qnums ? o.qnums[0] + '–' + o.qnums[o.qnums.length - 1] : (mcs.length ? 11 : 1) + '–' + ((mcs.length ? 10 : 0) + qs.length)} · allow about ${secII} minutes</dd></dl>
+     <div><dl>${mcs.length ? `<dt>Section I</dt><dd>${mcs.length} marks · Questions 1–${mcs.length} · allow about ${secI} minutes</dd>` : ''}<dt>Section II</dt><dd>${wMarks} marks · Questions ${o.qnums ? o.qnums[0] + '–' + o.qnums[o.qnums.length - 1] : (q0 + 1) + '–' + (q0 + qs.length)} · allow about ${secII} minutes</dd></dl>
      <p class="hint">A reference sheet is provided (button at the top). Show relevant mathematical reasoning and/or calculations in Section II.</p>
      <div class="row" style="margin-top:12px"><button class="btn pri" type="button" id="start">Start timer</button><button class="btn" type="button" id="allSol">Show all solutions</button>${o.reroll ? '<button class="btn" type="button" id="reroll">New exam</button>' : '<button class="btn" type="button" id="backPapers">All papers</button>'}</div></div></div>
    ${pdfBar(true)}
    ${mcs.length ? `<h2 class="sect">Section I <span class="count">· ${mcs.length} marks</span></h2>` + mcs.map((it, i) => card(it, { exam: 1, swap: !!o.reroll, label: 'Question ' + (i + 1) })).join('') +
      `<button class="btn pri" type="button" id="markI">Mark Section I</button><div id="scoreI"></div>` : ''}
    <h2 class="sect">Section II <span class="count">· ${wMarks} marks</span></h2>
-   ${qs.map((q, qi) => { const n = o.qnums ? o.qnums[qi] : (mcs.length ? 11 : 1) + qi, m = q.reduce((s, i) => s + i.m, 0);
+   ${qs.map((q, qi) => { const n = o.qnums ? o.qnums[qi] : q0 + 1 + qi, m = q.reduce((s, i) => s + i.m, 0);
       return `<h3 class="qhead">Question ${n} (${m} mark${m > 1 ? 's' : ''})</h3>` + q.map((it, pi) => card(it, { exam: 1, swap: !!o.reroll, label: q.length > 1 ? `Question ${n} (${'abcdefghij'[pi]})` : `Question ${n}` })).join(''); }).join('')}
    <p class="hint">End of paper.</p></div>`;
   if (o.reroll) $('#reroll').onclick = o.reroll; else $('#backPapers').onclick = () => { store.set('paper', ''); showPapers(); };
@@ -1184,7 +1187,7 @@ async function makePdf() {
     // ---------- header box ----------
     const boxTop = y, bx = M, bw = CW;
     y += 6;
-    font(22, 'bold', INK); const CT = { ext2: 'EXTENSION 2', ext1: 'EXTENSION 1', adv: 'ADVANCED' }[COURSE] + ' (2027)'; doc.text(CT, bx + 9, y + 6); const tw = doc.getTextWidth(CT);
+    font(22, 'bold', INK); const CT = { ext2: 'EXTENSION 2', ext1: 'EXTENSION 1', adv: 'ADVANCED', std2: 'STANDARD 2' }[COURSE] + ' (2027)'; doc.text(CT, bx + 9, y + 6); const tw = doc.getTextWidth(CT);
     font(12, 'bold', RED); doc.text('Stage 6', bx + 9 + tw, y + 12, { align: 'right' });
     y += 18;
     font(13, 'bold', INK); doc.text(isExam ? (current.title || (current.full ? 'HSC-style examination' : 'Practice examination')) : (current.o && current.o.title) || topicLine + ' – question set', bx + 5, y); y += 6;
