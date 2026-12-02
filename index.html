@@ -323,9 +323,14 @@ let weakNext = false;
 const BASE = 'https://claude.ai/artifact/1kAjo7Cw9A327ZMaSkCyf9';
 let current = null, DL = null;
 const IMGB = {}, bundleCache = {};
-const getBundle = k => bundleCache[k] ??= fetch('img/' + k + '.json').then(r => { if (!r.ok) throw new Error('img'); return r.json(); });
+// 'no-cache' asks the server whether its copy is still current, so a reload never mixes old data with new image files
+const getBundle = k => bundleCache[k] ??= fetch('img/' + k + '.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status === 404 ? 'gone' : 'img'); return r.json(); })
+  .catch(e => { delete bundleCache[k]; throw e; });   // let a later attempt try again
+// The page was open while the bank was updated: its list of questions points at image files that have since been replaced
+const imgFail = (im, e) => { im.alt = e && e.message === 'gone' ? 'The question bank has been updated. Reload the page to see this.' : 'Image could not load. Check your connection and try again.'; };
 const imgURL = async name => (await getBundle(IMGB[name]))[name];
-function hydrate(root) { root.querySelectorAll('img[data-n]:not([src])').forEach(im => imgURL(im.dataset.n).then(u => { if (im.classList.contains('qimg')) im.onload = () => markCap(im); im.src = u; }).catch(() => { im.alt = 'Image could not load'; })); }
+function hydrate(root) { root.querySelectorAll('img[data-n]:not([src])').forEach(im => imgURL(im.dataset.n).then(u => { if (im.classList.contains('qimg')) im.onload = () => markCap(im); im.src = u; }).catch(e => imgFail(im, e))); }
 // A question taller than the screen is shown smaller (the CSS caps it at 78% of the screen height, but at no less than 70% of
 // its normal size, so the text stays readable); click it to see it full size.
 function markCap(im) {
@@ -433,7 +438,7 @@ const bandTxt = b => b[0] === b[1] ? BP + b[0] : BP + b[0] + '–' + BP + b[1];
 const bmid = it => (it.b[0] + it.b[1]) / 2;
 
 { const cs = document.getElementById('course'); cs.value = COURSE; cs.onchange = () => { try { localStorage.setItem('qb.course', JSON.stringify(cs.value)); } catch (e) {} location.reload(); }; }
-fetch({ ext1: 'data_x1.json', adv: 'data_adv.json', std2: 'data_std2.json' }[COURSE] || 'data.json').then(r => r.json()).then(d => { D = d; init(); }).catch(() => {
+fetch({ ext1: 'data_x1.json', adv: 'data_adv.json', std2: 'data_std2.json' }[COURSE] || 'data.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { D = d; init(); }).catch(() => {
   out.innerHTML = '<div class="empty">The question data could not load. Refresh the page to try again.</div>'; });
 
 function pool(ignoreType) {
@@ -863,7 +868,7 @@ function lazyHydrate(root) {
   if (!('IntersectionObserver' in window)) { hydrate(root); return; }
   if (lazyObs) lazyObs.disconnect();
   lazyObs = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const im = en.target; lazyObs.unobserve(im);
-    imgURL(im.dataset.n).then(u => { im.onload = () => markCap(im); im.src = u; }).catch(() => { im.alt = 'Image could not load'; }); }), { rootMargin: '1200px 0px' });
+    imgURL(im.dataset.n).then(u => { im.onload = () => markCap(im); im.src = u; }).catch(e => imgFail(im, e)); }), { rootMargin: '1200px 0px' });
   root.querySelectorAll('img.qimg[data-n]:not([src])').forEach(im => lazyObs.observe(im));
 }
 
