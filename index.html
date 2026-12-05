@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Woonona Stage 6 Maths Question Bank</title>
+<title>HSC Mathematics Exam Questions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&family=Patrick+Hand&display=swap">
 <style>
@@ -221,7 +221,7 @@ footer a{color:var(--acc)}
 <header>
   <div class="top">
     <div>
-      <h1>Woonona Stage 6 Maths Question Bank</h1>
+      <h1>HSC Mathematics Exam Questions</h1>
       <p id="blurb">Past HSC questions with marking guidelines, sorted by the new syllabus.</p>
     </div>
     <div class="hdr-actions">
@@ -460,7 +460,7 @@ function init() {
   (D.ztab || []).forEach(n => IMGB[n] = D.ztabb);
   $('#adapted').parentNode.hidden = !D.items.some(i => i.st === 'adapted');
   CN = D.course; E = D.exam || { mins: 180, marks: 100, nQ: 6, mc: 10 };
-  document.title = 'Woonona Stage 6 Maths Question Bank · ' + CSHORT;
+  document.title = 'HSC Mathematics Exam Questions · ' + CSHORT;
   const fo = $('#examLen').options[0]; fo.value = E.mins; fo.textContent = `Full HSC paper (${E.mins / 60} hours)`;
   [...$('#examLen').options].slice(1).forEach(o => { if (+o.value === E.mins) o.remove(); });
   $('#examMin').max = E.mins;
