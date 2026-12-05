@@ -483,7 +483,7 @@ function init() {
     ts.map(t => topicHTML([t, D.topics[t]])).join('') + '</details>').join('') : Object.entries(D.topics).map(topicHTML).join('');
   $('#tree').addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.stg; if (g == null) return; e.target.open ? stOpen.add(g) : stOpen.delete(g); store.set('stopen', [...stOpen]); }, true);
   if (COURSE === 'adv') $('#bandHint').firstChild.textContent = 'Band 6 is the top band (B2 = Band 2). Bands are estimates based on NESA state averages.';
-  if (COURSE === 'std2') $('#bandHint').firstChild.textContent = 'Band 6 is the top band (B2 = Band 2). Bands are estimates (NESA targeted bands for the sample paper).';
+  if (COURSE === 'std2') $('#bandHint').firstChild.textContent = 'Band 6 is the top band (B2 = Band 2). Bands for the 2019–2025 HSC questions come from NESA state averages; other bands are estimates calibrated against them.';
   $('#bands').innerHTML = BANDS.map(b => `<button type="button" data-band="${b}">${BP}${b}</button>`).join('');
   $('#types').innerHTML = [['all', 'All'], ['mc', 'Multiple choice'], ['written', 'Written']].map(([v, l]) => `<button type="button" data-type="${v}">${l}</button>`).join('');
   // papers in collapsible groups (folded by default; open state remembered)
