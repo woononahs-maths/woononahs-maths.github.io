@@ -295,7 +295,7 @@ footer a{color:var(--acc)}
   <section id="out" aria-live="polite"></section>
 </main>
 
-<footer>HSC questions and marking guidelines are from NESA Mathematics Extension 2 examinations (© NSW Education Standards Authority); trial questions and solutions are from Woonona High School, Abbotsleigh, Ascham and Smith's Hill trial examinations (Abbotsleigh, Ascham and Smith's Hill solutions re-typed). Used for study. Bands for the 2023 and 2025 HSC questions come from NESA state averages; other bands are estimates calibrated against them. Adapted questions are rewritten in polar form for the 2024 syllabus.</footer>
+<footer>HSC questions and marking guidelines are from NESA Mathematics Extension 2 examinations (© NSW Education Standards Authority); trial questions and solutions are from Woonona High School, Abbotsleigh, Ascham, Smith's Hill and Blacktown Boys trial examinations (Abbotsleigh, Ascham, Smith's Hill and Blacktown Boys solutions re-typed). Used for study. Bands for the 2023 and 2025 HSC questions come from NESA state averages; other bands are estimates calibrated against them. Adapted questions are rewritten in polar form for the 2024 syllabus.</footer>
 
 <button class="btn refFab" id="refFab" type="button" aria-label="Open reference sheet">Reference sheet</button>
 <dialog id="zt"><div class="dlg-h"><h3>Standard normal table</h3><button class="btn" id="ztClose" type="button">Close</button></div><div class="dlg-b" id="ztBody"></div></dialog>
@@ -346,8 +346,8 @@ document.addEventListener('click', e => {
   const big = im.classList.toggle('big'); im.classList.toggle('cap', !big); im.title = big ? 'Click to shrink' : 'Click to enlarge';
 });
 let capTimer; addEventListener('resize', () => { clearTimeout(capTimer); capTimer = setTimeout(() => document.querySelectorAll('.qimg[style]:not(.big)').forEach(markCap), 200); });
-const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^(adv|s2h)/.test(y) ? +y.slice(3) : /^w[hap]/.test(y) ? 2000 + +y.slice(2) : /^x1w/.test(y) ? 2000 + +y.slice(3) : /^x1h/.test(y) ? +y.slice(3) : /sample$/.test(y) ? 2027 : /^(a[bs]|sh|sg)/.test(y) ? 2000 + +y.slice(2) : /^x1(sh|gi|go)/.test(y) ? 2000 + +y.slice(4) : +y;
-const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' || y === 's2h2027' ? '2027 sample' : /^(adv|s2h)/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^sg\d/.test(y) ? 'Sydney Grammar ' + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : /^x1go/.test(y) ? 'Gosford ' + (2000 + +y.slice(4)) : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
+const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^(adv|s2h)/.test(y) ? +y.slice(3) : /^w[hap]/.test(y) ? 2000 + +y.slice(2) : /^x1w/.test(y) ? 2000 + +y.slice(3) : /^x1h/.test(y) ? +y.slice(3) : /sample$/.test(y) ? 2027 : /^(a[bs]|sh|sg|bb)/.test(y) ? 2000 + +y.slice(2) : /^x1(sh|gi|go)/.test(y) ? 2000 + +y.slice(4) : +y;
+const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' || y === 's2h2027' ? '2027 sample' : /^(adv|s2h)/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^sg\d/.test(y) ? 'Sydney Grammar ' + (2000 + +y.slice(2)) : /^bb\d/.test(y) ? 'Blacktown Boys ' + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : /^x1go/.test(y) ? 'Gosford ' + (2000 + +y.slice(4)) : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
 const chipLabel = y => chipLabel0(y) + (COURSE === 'ext1' && /^(adv|wa)/.test(y) ? ' (Advanced)' : COURSE === 'ext1' && !/^x1/.test(y) && y !== 'orig' ? ' (Ext 2)' : COURSE !== 'ext1' && /^x1/.test(y) ? ' (Ext 1)' : '');
 let PRINT_MODE = false;
 const BTN_PDF = 'Download PDF', BTN_PRINT = 'Download PDF (sign in)', BTN_OPEN = 'Open PDF to print';
@@ -429,7 +429,7 @@ function paperGroup(y) {
   if (/^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y)) return { name: 'HSC papers', ord: 2 };
   return { name: "Other schools' papers", ord: 3 };
 }
-const SRC = { all: y => true, hsc: y => /^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y), trial: y => /^(a[bs]|wh|x1w|wa|wp|sh|sg|x1sh|x1gi|x1go)/.test(y), wh: y => /^(wh|x1w|wa|wp)/.test(y) };
+const SRC = { all: y => true, hsc: y => /^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y), trial: y => /^(a[bs]|wh|x1w|wa|wp|sh|sg|bb|x1sh|x1gi|x1go)/.test(y), wh: y => /^(wh|x1w|wa|wp)/.test(y) };
 const BANDS = BCOURSE ? [2, 3, 4, 5, 6] : [2, 3, 4], BP = BCOURSE ? 'B' : 'E';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // NESA state average (HSC questions with RAP data): tooltip gives the mark and each part
@@ -541,7 +541,7 @@ function init() {
   }
   $('#ref').addEventListener('click', e => { if (e.target === $('#ref')) $('#ref').close(); });
   $('#zt').addEventListener('click', e => { if (e.target === $('#zt')) $('#zt').close(); });
-  const hsc = years.filter(y => /^\d+$/.test(y)), tr = years.filter(y => /^(a[bs]|wh|x1w|wa)/.test(y));
+  const hsc = years.filter(y => /^\d+$/.test(y)), tr = years.filter(y => SRC.trial(y) && !/^x1/.test(y));   // this course's own trial papers
   $('#blurb').textContent = D.blurb ? `${D.items.filter(i => i.st !== 'dup').length} ${D.blurb}` : `${D.items.length} questions from the ${hsc[hsc.length - 1]}–${hsc[0]} HSC papers, the 2027 sample paper and ${tr.length} trial papers, with worked solutions, sorted by the new syllabus.`;
   if (/^#set-/.test(location.hash)) openSet(location.hash); else setMode(mode === 'progress' ? 'practice' : mode, true);
 }
@@ -737,7 +737,7 @@ out.addEventListener('click', e => {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => m.textContent = 'Copied', fallback); else fallback(); }
 });
 
-const PGROUPS = [['Woonona High School trials and Year 11 exams', p => /^(wh|x1w|wa|wp)/.test(p.yr)], ['HSC papers', p => /^(x1h|adv|s2h)?\d{4}$/.test(p.yr) && !/^(adv|s2h)2027$/.test(p.yr)], ['2027 sample paper', p => /sample$|^(adv|s2h)2027$/.test(p.yr)], ['Abbotsleigh trials', p => p.yr.startsWith('ab')], ["Smith's Hill trials", p => /^(sh|x1sh)\d/.test(p.yr)], ['Ascham trials', p => p.yr.startsWith('as')], ['Girraween Year 11 exams', p => /^x1gi/.test(p.yr)], ['Gosford trials', p => /^x1go/.test(p.yr)], ['Sydney Grammar trials', p => /^sg\d/.test(p.yr)]];
+const PGROUPS = [['Woonona High School trials and Year 11 exams', p => /^(wh|x1w|wa|wp)/.test(p.yr)], ['HSC papers', p => /^(x1h|adv|s2h)?\d{4}$/.test(p.yr) && !/^(adv|s2h)2027$/.test(p.yr)], ['2027 sample paper', p => /sample$|^(adv|s2h)2027$/.test(p.yr)], ['Abbotsleigh trials', p => p.yr.startsWith('ab')], ["Smith's Hill trials", p => /^(sh|x1sh)\d/.test(p.yr)], ['Ascham trials', p => p.yr.startsWith('as')], ['Girraween Year 11 exams', p => /^x1gi/.test(p.yr)], ['Gosford trials', p => /^x1go/.test(p.yr)], ['Sydney Grammar trials', p => /^sg\d/.test(p.yr)], ['Blacktown Boys trials', p => /^bb\d/.test(p.yr)]];
 const byId = id => D.items.find(i => i.id === id);
 function paperParts(P, original) {
   const mcs = [], mcnums = [], groups = new Map(), plab = {}, missing = [];
@@ -775,6 +775,7 @@ function openPaper(P) {
     (P.ext1 || []).length ? `<li><b>Now Extension 1 content:</b> ${P.ext1.join(', ')}. ${COURSE === 'adv' ? `${P.ext1.length > 1 ? 'These are' : 'This is'} in the Ext 1 question bank instead.` : `Worth doing as revision; ${P.ext1.length > 1 ? 'these are' : 'this is'} not in the Ext 2 question bank.`}</li>` : '',
     (P.ext2 || []).length ? `<li><b>Now Extension 2 content</b> (t-formulas, products to sums, or geometric vector proofs): ${P.ext2.join(', ')}. ${P.ext2.length > 1 ? 'These are' : 'This is'} in the Ext 2 question bank instead.</li>` : '',
     P.adapted.length && COURSE === 'ext1' ? `<li><b>Updated for the new syllabus:</b> ${P.adapted.join(', ')}. The question bank has the updated version; the note on each question says what changed.</li>` : '',
+    (P.fixed || []).length && COURSE === 'ext2' ? `<li><b>Corrected or reworded in the question bank:</b> ${P.fixed.join(', ')}. The note on each question says what changed.</li>` : '',
     P.adapted.length && COURSE === 'ext2' ? `<li><b>Uses exponential form (re<sup>iθ</sup>), which is no longer in the syllabus:</b> ${P.adapted.join(', ')}. The question bank has ${P.adapted.length > 1 ? 'versions' : 'a version'} rewritten in polar form.</li>` : ''].filter(Boolean).join('');
   const sol = it => `<div class="psol">${solHTML(it).replace(/<img /g, '<img loading="lazy" ')}</div>`;
   out.innerHTML = `<div id="exam" class="paper">
@@ -821,7 +822,7 @@ async function downloadPaper(P) {
 
 // ---------- Choose questions (browse a topic, tick questions, make a worksheet) ----------
 let picked = store.get('picked', []);
-const srcRank = y => SRC.hsc(y) ? 0 : /^(wh|x1w|wa)/.test(y) ? 1 : /^(a[bs]|sh|sg|x1sh|x1go)/.test(y) ? 2 : /^(wp|x1gi)/.test(y) ? 3 : 4;
+const srcRank = y => SRC.hsc(y) ? 0 : /^(wh|x1w|wa)/.test(y) ? 1 : /^(a[bs]|sh|sg|bb|x1sh|x1go)/.test(y) ? 2 : /^(wp|x1gi)/.test(y) ? 3 : 4;
 const qNum = q => { const m = String(q).match(/\d+/); return m ? +m[0] : 0; };
 const pickOrder = (a, b) => srcRank(a.yr) - srcRank(b.yr) || yrNum(b.yr) - yrNum(a.yr) || a.yr.localeCompare(b.yr)
   || (a.t === 'mc' ? 0 : 1) - (b.t === 'mc' ? 0 : 1) || qNum(a.q) - qNum(b.q) || String(a.q).localeCompare(String(b.q));
