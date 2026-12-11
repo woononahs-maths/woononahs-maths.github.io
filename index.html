@@ -346,8 +346,8 @@ document.addEventListener('click', e => {
   const big = im.classList.toggle('big'); im.classList.toggle('cap', !big); im.title = big ? 'Click to shrink' : 'Click to enlarge';
 });
 let capTimer; addEventListener('resize', () => { clearTimeout(capTimer); capTimer = setTimeout(() => document.querySelectorAll('.qimg[style]:not(.big)').forEach(markCap), 200); });
-const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^(adv|s2h)/.test(y) ? +y.slice(3) : /^w[hap]/.test(y) ? 2000 + +y.slice(2) : /^x1w/.test(y) ? 2000 + +y.slice(3) : /^x1h/.test(y) ? +y.slice(3) : /sample$/.test(y) ? 2027 : /^(a[bs]|sh|sg|bb)/.test(y) ? 2000 + +y.slice(2) : /^x1(sh|gi|go|ns)/.test(y) ? 2000 + +y.slice(4) : +y;
-const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' || y === 's2h2027' ? '2027 sample' : /^(adv|s2h)/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^sg\d/.test(y) ? 'Sydney Grammar ' + (2000 + +y.slice(2)) : /^bb\d/.test(y) ? 'Blacktown Boys ' + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : /^x1go/.test(y) ? 'Gosford ' + (2000 + +y.slice(4)) : /^x1ns/.test(y) ? 'North Sydney Girls ' + (2000 + +y.slice(4)) : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
+const yrNum = y => y === 'orig' ? 1990 : y === 'advx1' ? 2019 : /^(adv|s2h)/.test(y) ? +y.slice(3) : /^w[hap]/.test(y) ? 2000 + +y.slice(2) : /^x1w/.test(y) ? 2000 + +y.slice(3) : /^x1h/.test(y) ? +y.slice(3) : /sample$/.test(y) ? 2027 : /^(a[bs]|sh|sg|bb|mn)/.test(y) ? 2000 + +y.slice(2) : /^x1(sh|gi|go|ns)/.test(y) ? 2000 + +y.slice(4) : +y;
+const chipLabel0 = y => y === 'orig' ? 'Original questions' : y === 'advx1' ? '2020–2026 HSC' : y === 'adv2027' || y === 's2h2027' ? '2027 sample' : /^(adv|s2h)/.test(y) ? y.slice(3) + ' HSC' : /^wp/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Yr 11' : /^w[ha]/.test(y) ? 'Woonona ' + (2000 + +y.slice(2)) + ' Trial' : /^x1w/.test(y) ? 'Woonona ' + (2000 + +y.slice(3)) + ' Trial' : /^x1h/.test(y) ? y.slice(3) + ' HSC' : /sample$/.test(y) ? '2027 sample' : /^sh\d/.test(y) ? "Smith's Hill " + (2000 + +y.slice(2)) : /^sg\d/.test(y) ? 'Sydney Grammar ' + (2000 + +y.slice(2)) : /^mn\d/.test(y) ? 'Manly ' + (2000 + +y.slice(2)) : /^bb\d/.test(y) ? 'Blacktown Boys ' + (2000 + +y.slice(2)) : /^x1sh/.test(y) ? "Smith's Hill " + (2000 + +y.slice(4)) : /^x1gi/.test(y) ? 'Girraween ' + (2000 + +y.slice(4)) + ' Yr 11' : /^x1go/.test(y) ? 'Gosford ' + (2000 + +y.slice(4)) : /^x1ns/.test(y) ? 'North Sydney Girls ' + (2000 + +y.slice(4)) : y.startsWith('ab') ? 'Abbotsleigh ' + (2000 + +y.slice(2)) : y.startsWith('as') ? 'Ascham ' + (2000 + +y.slice(2)) : y;
 const chipLabel = y => chipLabel0(y) + (COURSE === 'ext1' && /^(adv|wa)/.test(y) ? ' (Advanced)' : COURSE === 'ext1' && !/^x1/.test(y) && y !== 'orig' ? ' (Ext 2)' : COURSE !== 'ext1' && /^x1/.test(y) ? ' (Ext 1)' : '');
 let PRINT_MODE = false;
 const BTN_PDF = 'Download PDF', BTN_PRINT = 'Download PDF (sign in)', BTN_OPEN = 'Open PDF to print';
@@ -429,7 +429,7 @@ function paperGroup(y) {
   if (/^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y)) return { name: 'HSC papers', ord: 2 };
   return { name: "Other schools' papers", ord: 3 };
 }
-const SRC = { all: y => true, hsc: y => /^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y), trial: y => /^(a[bs]|wh|x1w|wa|wp|sh|sg|bb|x1sh|x1gi|x1go|x1ns)/.test(y), wh: y => /^(wh|x1w|wa|wp)/.test(y) };
+const SRC = { all: y => true, hsc: y => /^(x1h|adv|s2h)?\d{4}$/.test(y) || y === 'advx1' || /sample$/.test(y), trial: y => /^(a[bs]|wh|x1w|wa|wp|sh|sg|bb|mn|x1sh|x1gi|x1go|x1ns)/.test(y), wh: y => /^(wh|x1w|wa|wp)/.test(y) };
 const BANDS = BCOURSE ? [2, 3, 4, 5, 6] : [2, 3, 4], BP = BCOURSE ? 'B' : 'E';
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // NESA state average (HSC questions with RAP data): tooltip gives the mark and each part
@@ -737,7 +737,7 @@ out.addEventListener('click', e => {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => m.textContent = 'Copied', fallback); else fallback(); }
 });
 
-const PGROUPS = [['Woonona High School trials and Year 11 exams', p => /^(wh|x1w|wa|wp)/.test(p.yr)], ['HSC papers', p => /^(x1h|adv|s2h)?\d{4}$/.test(p.yr) && !/^(adv|s2h)2027$/.test(p.yr)], ['2027 sample paper', p => /sample$|^(adv|s2h)2027$/.test(p.yr)], ['Abbotsleigh trials', p => p.yr.startsWith('ab')], ["Smith's Hill trials", p => /^(sh|x1sh)\d/.test(p.yr)], ['Ascham trials', p => p.yr.startsWith('as')], ['Girraween Year 11 exams', p => /^x1gi/.test(p.yr)], ['Gosford trials', p => /^x1go/.test(p.yr)], ['North Sydney Girls trials', p => /^x1ns/.test(p.yr)], ['Sydney Grammar trials', p => /^sg\d/.test(p.yr)], ['Blacktown Boys trials', p => /^bb\d/.test(p.yr)]];
+const PGROUPS = [['Woonona High School trials and Year 11 exams', p => /^(wh|x1w|wa|wp)/.test(p.yr)], ['HSC papers', p => /^(x1h|adv|s2h)?\d{4}$/.test(p.yr) && !/^(adv|s2h)2027$/.test(p.yr)], ['2027 sample paper', p => /sample$|^(adv|s2h)2027$/.test(p.yr)], ['Abbotsleigh trials', p => p.yr.startsWith('ab')], ["Smith's Hill trials", p => /^(sh|x1sh)\d/.test(p.yr)], ['Ascham trials', p => p.yr.startsWith('as')], ['Girraween Year 11 exams', p => /^x1gi/.test(p.yr)], ['Gosford trials', p => /^x1go/.test(p.yr)], ['North Sydney Girls trials', p => /^x1ns/.test(p.yr)], ['Sydney Grammar trials', p => /^sg\d/.test(p.yr)], ['Manly trials', p => /^mn\d/.test(p.yr)], ['Blacktown Boys trials', p => /^bb\d/.test(p.yr)]];
 const byId = id => D.items.find(i => i.id === id);
 function paperParts(P, original) {
   const mcs = [], mcnums = [], groups = new Map(), plab = {}, missing = [];
@@ -822,7 +822,7 @@ async function downloadPaper(P) {
 
 // ---------- Choose questions (browse a topic, tick questions, make a worksheet) ----------
 let picked = store.get('picked', []);
-const srcRank = y => SRC.hsc(y) ? 0 : /^(wh|x1w|wa)/.test(y) ? 1 : /^(a[bs]|sh|sg|bb|x1sh|x1go|x1ns)/.test(y) ? 2 : /^(wp|x1gi)/.test(y) ? 3 : 4;
+const srcRank = y => SRC.hsc(y) ? 0 : /^(wh|x1w|wa)/.test(y) ? 1 : /^(a[bs]|sh|sg|bb|mn|x1sh|x1go|x1ns)/.test(y) ? 2 : /^(wp|x1gi)/.test(y) ? 3 : 4;
 const qNum = q => { const m = String(q).match(/\d+/); return m ? +m[0] : 0; };
 const pickOrder = (a, b) => srcRank(a.yr) - srcRank(b.yr) || yrNum(b.yr) - yrNum(a.yr) || a.yr.localeCompare(b.yr)
   || (a.t === 'mc' ? 0 : 1) - (b.t === 'mc' ? 0 : 1) || qNum(a.q) - qNum(b.q) || String(a.q).localeCompare(String(b.q));
