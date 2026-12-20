@@ -329,7 +329,19 @@ const getBundle = k => bundleCache[k] ??= fetch('img/' + k + '.json', { cache: '
   .catch(e => { delete bundleCache[k]; throw e; });   // let a later attempt try again
 // The page was open while the bank was updated: its list of questions points at image files that have since been replaced
 const imgFail = (im, e) => { im.alt = e && e.message === 'gone' ? 'The question bank has been updated. Reload the page to see this.' : 'Image could not load. Check your connection and try again.'; };
-const imgURL = async name => (await getBundle(IMGB[name]))[name];
+// A bundle and the question list can come from different publishes (a page left open across an update, or a cached copy):
+// if the image is not in the bundle, fetch the bundle again straight from the server once before giving up.
+const imgURL = async name => {
+  const k = IMGB[name];
+  let u = (await getBundle(k))[name];
+  if (u) return u;
+  delete bundleCache[k];
+  bundleCache[k] = fetch('img/' + k + '.json', { cache: 'reload' }).then(r => { if (!r.ok) throw new Error(r.status === 404 ? 'gone' : 'img'); return r.json(); })
+    .catch(e => { delete bundleCache[k]; throw e; });
+  u = (await bundleCache[k])[name];
+  if (!u) throw new Error('gone');
+  return u;
+};
 function hydrate(root) { root.querySelectorAll('img[data-n]:not([src])').forEach(im => imgURL(im.dataset.n).then(u => { if (im.classList.contains('qimg')) im.onload = () => markCap(im); im.src = u; }).catch(e => imgFail(im, e))); }
 // A question taller than the screen is shown smaller (the CSS caps it at 78% of the screen height, but at no less than 70% of
 // its normal size, so the text stays readable); click it to see it full size.
